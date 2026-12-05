@@ -172,7 +172,7 @@ public partial class MainForm : Form
             _lblPredictedDesc.Text = $"Sınıf Etiketi: {result.PredictedKey}  —  {result.CategoryDescription}";
             _lblConfidenceBadge.Text = result.FormattedConfidence;
             _lblConfidenceBadge.ForeColor = meta.AccentColor;
-            _lblInferenceMs.Text = $"Tahmin Süresi: {result.InferenceTimeMs} ms";
+            _lblInferenceMs.Text = $"Güven Skoru  ·  Süre: {result.InferenceTimeMs} ms";
 
             _barsSingle.SetScores(result.AllClassScores);
             PopulateClassScoresGrid(result.AllClassScores);
@@ -607,6 +607,7 @@ public partial class MainForm : Form
         if (_gridBatchResults.Rows.Count > 0)
         {
             _gridBatchResults.Rows[0].Selected = true;
+            OnBatchRowSelectionChanged(this, EventArgs.Empty);
         }
     }
 
@@ -707,8 +708,19 @@ public partial class MainForm : Form
 
     private void DisposeServices()
     {
-        _batchCts?.Cancel();
-        _batchCts?.Dispose();
+        CancellationTokenSource? cts = Interlocked.Exchange(ref _batchCts, null);
+        if (cts is not null)
+        {
+            try
+            {
+                cts.Cancel();
+            }
+            catch (ObjectDisposedException)
+            {
+            }
+            cts.Dispose();
+        }
+
         _classifierService.Dispose();
     }
 }

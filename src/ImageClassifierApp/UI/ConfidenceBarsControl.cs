@@ -54,8 +54,6 @@ public sealed class ConfidenceBarsControl : Control
         using var labelFont = new Font("Segoe UI Semibold", 9f, FontStyle.Bold);
         using var regularFont = new Font("Segoe UI", 8.8f, FontStyle.Regular);
         using var trackBrush = new SolidBrush(Color.FromArgb(241, 245, 249));
-        using var textBrush = new SolidBrush(UITheme.TextPrimary);
-        using var subBrush = new SolidBrush(UITheme.TextSecondary);
 
         for (int i = 0; i < _scores.Count; i++)
         {
@@ -69,20 +67,15 @@ public sealed class ConfidenceBarsControl : Control
             bool isTop = i == 0;
             CategoryMetadata meta = CategoryMetadata.Resolve(item.CategoryKey);
 
-            // Sınıf etiketi
-            var labelRect = new RectangleF(paddingX, y, barStartX - paddingX - 6, rowHeight - 2);
-            var labelFormat = new StringFormat
-            {
-                LineAlignment = StringAlignment.Center,
-                Trimming = StringTrimming.EllipsisCharacter,
-                FormatFlags = StringFormatFlags.NoWrap
-            };
-            g.DrawString(
+            // Sınıf etiketi (TextRenderer ile tam Unicode sembol desteği)
+            var labelRect = new Rectangle(paddingX, y, barStartX - paddingX - 6, rowHeight - 2);
+            TextRenderer.DrawText(
+                g,
                 $"{item.Rank}. {item.DisplayName}",
                 isTop ? labelFont : regularFont,
-                isTop ? textBrush : subBrush,
                 labelRect,
-                labelFormat);
+                isTop ? UITheme.TextPrimary : UITheme.TextSecondary,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
 
             // Arka plan çubuğu
             int barHeight = Math.Max(12, rowHeight - 14);
@@ -100,18 +93,14 @@ public sealed class ConfidenceBarsControl : Control
             }
 
             // Yüzde değeri
-            var pctRect = new RectangleF(barStartX + maxBarWidth + 6, y, pctWidth, rowHeight - 2);
-            var pctFormat = new StringFormat
-            {
-                Alignment = StringAlignment.Far,
-                LineAlignment = StringAlignment.Center
-            };
-            g.DrawString(
+            var pctRect = new Rectangle(barStartX + maxBarWidth + 6, y, pctWidth, rowHeight - 2);
+            TextRenderer.DrawText(
+                g,
                 item.FormattedPercentage,
                 isTop ? labelFont : regularFont,
-                isTop ? textBrush : subBrush,
                 pctRect,
-                pctFormat);
+                isTop ? UITheme.TextPrimary : UITheme.TextSecondary,
+                TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
         }
     }
 }

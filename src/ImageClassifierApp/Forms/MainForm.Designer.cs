@@ -81,8 +81,8 @@ public partial class MainForm
         SuspendLayout();
 
         Text = "YMH219 — ML.NET Image Classifier (Görüntü Sınıflandırma Stüdyosu)";
-        ClientSize = new Size(1240, 790);
-        MinimumSize = new Size(1040, 700);
+        ClientSize = new Size(1280, 800);
+        MinimumSize = new Size(1080, 700);
         StartPosition = FormStartPosition.CenterScreen;
         BackColor = UITheme.AppBackground;
         Font = UITheme.BodyFont;
@@ -128,6 +128,14 @@ public partial class MainForm
             Location = new Point(22, 40)
         };
 
+        var badgeHost = new Panel
+        {
+            Dock = DockStyle.Right,
+            Width = 205,
+            Padding = new Padding(0, 7, 0, 7),
+            BackColor = Color.Transparent
+        };
+
         _lblStatusBadge = new Label
         {
             Text = "● HAZIRLANIYOR",
@@ -135,12 +143,11 @@ public partial class MainForm
             ForeColor = Color.White,
             BackColor = UITheme.SuccessAccent,
             TextAlign = ContentAlignment.MiddleCenter,
-            Size = new Size(195, 34),
-            Anchor = AnchorStyles.Top | AnchorStyles.Right,
-            Location = new Point(1025, 17)
+            Dock = DockStyle.Fill
         };
+        badgeHost.Controls.Add(_lblStatusBadge);
 
-        _pnlHeader.Controls.Add(_lblStatusBadge);
+        _pnlHeader.Controls.Add(badgeHost);
         _pnlHeader.Controls.Add(_lblAppSubtitle);
         _pnlHeader.Controls.Add(_lblAppTitle);
     }
@@ -274,9 +281,9 @@ public partial class MainForm
             Padding = new Padding(0, 4, 0, 0)
         };
 
-        _btnSelectImage = UITheme.CreateStyledButton("📂 Görüntü Seç...", UITheme.PrimaryAccent, 165, 38);
-        _btnRandomSample = UITheme.CreateStyledButton("🎲 Örnek Test Görüntüsü", Color.FromArgb(79, 70, 229), 185, 38);
-        _btnExportHistory = UITheme.CreateStyledButton("💾 Sonuçları Kaydet", UITheme.NeutralSlate, 160, 38);
+        _btnSelectImage = UITheme.CreateStyledButton("📂 Görüntü Seç...", UITheme.PrimaryAccent, 152, 38);
+        _btnRandomSample = UITheme.CreateStyledButton("🎲 Örnek Test Görüntüsü", Color.FromArgb(79, 70, 229), 182, 38);
+        _btnExportHistory = UITheme.CreateStyledButton("💾 Sonuçları Kaydet", UITheme.NeutralSlate, 156, 38);
         _btnRandomSample.Margin = new Padding(8, 3, 3, 3);
         _btnExportHistory.Margin = new Padding(8, 3, 3, 3);
 
@@ -313,16 +320,28 @@ public partial class MainForm
         {
             Dock = DockStyle.Fill,
             BackColor = Color.FromArgb(239, 246, 255),
-            Padding = new Padding(16, 12, 16, 12)
+            Padding = new Padding(16, 10, 16, 10)
         };
+
+        var bannerGrid = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 2,
+            RowCount = 2,
+            BackColor = Color.Transparent
+        };
+        bannerGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 68f));
+        bannerGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 32f));
+        bannerGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, 48f));
+        bannerGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
 
         _lblPredictedTitle = new Label
         {
             Text = "Henüz Görüntü Seçilmedi",
             Font = new Font("Segoe UI Semibold", 15.5f, FontStyle.Bold),
             ForeColor = UITheme.TextPrimary,
-            AutoSize = true,
-            Location = new Point(16, 14)
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleLeft
         };
 
         _lblPredictedDesc = new Label
@@ -330,8 +349,8 @@ public partial class MainForm
             Text = "Tahmin almak için sol panelden bir görüntü seçin veya 'Örnek Test Görüntüsü' butonuna tıklayın.",
             Font = UITheme.BodyFont,
             ForeColor = UITheme.TextSecondary,
-            Size = new Size(410, 48),
-            Location = new Point(18, 52)
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.TopLeft
         };
 
         _lblConfidenceBadge = new Label
@@ -339,27 +358,24 @@ public partial class MainForm
             Text = "%0.00",
             Font = new Font("Segoe UI", 21f, FontStyle.Bold),
             ForeColor = UITheme.PrimaryAccent,
-            TextAlign = ContentAlignment.MiddleRight,
-            Size = new Size(165, 44),
-            Anchor = AnchorStyles.Top | AnchorStyles.Right,
-            Location = new Point(420, 14)
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleRight
         };
 
         _lblInferenceMs = new Label
         {
-            Text = "Tahmin Süresi: -",
+            Text = "Güven Skoru  ·  Süre: -",
             Font = UITheme.SmallFont,
             ForeColor = UITheme.TextSecondary,
-            TextAlign = ContentAlignment.MiddleRight,
-            Size = new Size(165, 24),
-            Anchor = AnchorStyles.Top | AnchorStyles.Right,
-            Location = new Point(420, 64)
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.TopRight
         };
 
-        _pnlResultBanner.Controls.Add(_lblConfidenceBadge);
-        _pnlResultBanner.Controls.Add(_lblInferenceMs);
-        _pnlResultBanner.Controls.Add(_lblPredictedDesc);
-        _pnlResultBanner.Controls.Add(_lblPredictedTitle);
+        bannerGrid.Controls.Add(_lblPredictedTitle, 0, 0);
+        bannerGrid.Controls.Add(_lblConfidenceBadge, 1, 0);
+        bannerGrid.Controls.Add(_lblPredictedDesc, 0, 1);
+        bannerGrid.Controls.Add(_lblInferenceMs, 1, 1);
+        _pnlResultBanner.Controls.Add(bannerGrid);
 
         var lblBarsHeader = new Label
         {
@@ -412,7 +428,7 @@ public partial class MainForm
             RowCount = 3
         };
         outerLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 54f));
-        outerLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 56f));
+        outerLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 64f));
         outerLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
 
         // Üst Araç Çubuğu
@@ -437,7 +453,7 @@ public partial class MainForm
         };
         _btnCancelBatch = UITheme.CreateStyledButton("⏹ Durdur", UITheme.DangerAccent, 105, 36);
         _btnCancelBatch.Enabled = false;
-        _btnExportBatch = UITheme.CreateStyledButton("💾 Sonuçları Dosyaya Kaydet (CSV / JSON / TXT)", UITheme.SuccessAccent, 300, 36);
+        _btnExportBatch = UITheme.CreateStyledButton("💾 Sonuçları Kaydet (CSV/JSON/TXT)", UITheme.SuccessAccent, 285, 36);
 
         _btnBatchSamples.Margin = new Padding(8, 2, 2, 2);
         _btnCancelBatch.Margin = new Padding(8, 2, 2, 2);
