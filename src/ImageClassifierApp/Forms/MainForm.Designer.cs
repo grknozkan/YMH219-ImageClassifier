@@ -1,3 +1,4 @@
+#nullable enable
 using ImageClassifierApp.UI;
 
 namespace ImageClassifierApp.Forms;
